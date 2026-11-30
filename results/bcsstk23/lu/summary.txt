@@ -1,0 +1,8 @@
+Matriz: bcsstk23
+Método: lu
+Ordem: 3134
+Vetor b: data/vetor_b_bcsstk23.txt
+Estado: solução calculada por A=LU, sem pivoteamento
+Tempo do método (segundos): 42.464620199999999
+Norma do resíduo (máximo): 7.0850742837080816e-06
+Resíduo normalizado: 5.1121424509861816e-19

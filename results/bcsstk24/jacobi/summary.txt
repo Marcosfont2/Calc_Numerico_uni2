@@ -1,0 +1,16 @@
+Matriz: bcsstk24
+Método: jacobi
+Ordem: 3562
+Vetor b: data/vetor_b_bcsstk24.txt
+Estado: Falha numérica; preservada a última aproximação finita
+Tolerância: 9.9999999999999995e-07
+Limite de iterações: 10000
+Iterações tentadas: 389
+Distância absoluta (última iteração válida): 2.7842877883609687e+296
+Distância relativa (última iteração válida): 1.1634037087074403
+Critério estrito das linhas: não atendido
+Critério estrito das colunas: não atendido
+Aproximação inicial: b_i/a_ii
+As distâncias não garantem erro da solução inferior à tolerância.
+Tempo do método (segundos): 60.8651318
+Resíduo indisponível: Produto matriz-vetor não representável em double.

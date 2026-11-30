@@ -1,0 +1,9 @@
+Matriz: bcsstk24
+Método: gauss
+Ordem: 3562
+Vetor b: data/vetor_b_bcsstk24.txt
+Estado: solução calculada sem pivoteamento
+Determinante: produto não representável em double
+Tempo do método (segundos): 57.998778399999999
+Norma do resíduo (máximo): 4.3021897795370023e-06
+Resíduo normalizado: 2.8568862335827179e-18
