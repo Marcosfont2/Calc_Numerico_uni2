@@ -10,6 +10,9 @@
 \usepackage{float}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{float}
 
 \geometry{margin=2.5cm}
 \hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
@@ -104,6 +107,124 @@ p_n(x)=f[x_0]+f[x_0,x_1](x-x_0)+\dots+f[x_0,\dots,x_n]\prod_{j=0}^{n-1}(x-x_j),
 \]
 com os coeficientes calculados pela tabela de diferenças divididas e o polinômio avaliado de forma aninhada, no estilo do esquema de Horner.
 
+A seguir, são apresentados os pseudocódigos dos métodos de interpolação implementados neste trabalho: Lagrange, Newton e sistema linear com eliminação de Gauss. Os algoritmos descrevem as principais etapas de cada método, desde a utilização dos pontos conhecidos até o cálculo do valor aproximado da função em um determinado ponto. Também é apresentado o pseudocódigo do método da bisseção, utilizado como procedimento auxiliar no problema 2.4(c).
+
+\begin{algorithm}[H]
+\caption{Interpolação pelo Método de Lagrange}
+\begin{algorithmic}[1]
+\Require Conjunto de pontos $(x_i,y_i)$, quantidade $n$ e ponto $x$
+\Ensure Valor interpolado $P(x)$
+
+\State Verificar se a lista de pontos não está vazia
+\State Verificar se todos os valores de $x_i$ são distintos
+\State $resultado \gets 0$
+
+\For{$i \gets 0$ até $n-1$}
+    \State $termo \gets y_i$
+    \For{$j \gets 0$ até $n-1$}
+        \If{$i \neq j$}
+            \State $termo \gets termo \cdot \dfrac{x-x_j}{x_i-x_j}$
+        \EndIf
+    \EndFor
+    \State $resultado \gets resultado + termo$
+\EndFor
+
+\State \Return $resultado$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+\caption{Interpolação pelo Método de Newton}
+\begin{algorithmic}[1]
+\Require Conjunto de pontos $(x_i,y_i)$, quantidade $n$ e ponto $x$
+\Ensure Valor interpolado $P(x)$
+
+\State Verificar se a lista de pontos não está vazia
+\State Verificar se todos os valores de $x_i$ são distintos
+
+\For{$i \gets 0$ até $n-1$}
+    \State $coeficientes[i] \gets y_i$
+\EndFor
+
+\For{$i \gets 1$ até $n-1$}
+    \For{$j \gets n-1$ até $i$, decrescendo}
+        \State $coeficientes[j] \gets
+        \dfrac{coeficientes[j]-coeficientes[j-1]}
+        {x_j-x_{j-i}}$
+    \EndFor
+\EndFor
+
+\State $resultado \gets coeficientes[n-1]$
+
+\For{$i \gets n-2$ até $0$, decrescendo}
+    \State $resultado \gets coeficientes[i] +
+    (x-x_i)\cdot resultado$
+\EndFor
+
+\State \Return $resultado$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+\caption{Interpolação por Sistema Linear e Eliminação de Gauss}
+\begin{algorithmic}[1]
+\Require Conjunto de pontos $(x_i,y_i)$, quantidade $n$ e ponto $x$
+\Ensure Valor interpolado $P(x)$
+
+\State Verificar se a lista de pontos não está vazia
+\State Verificar se todos os valores de $x_i$ são distintos
+
+\For{$i \gets 0$ até $n-1$}
+    \State $potencia \gets 1$
+    \For{$j \gets 0$ até $n-1$}
+        \State $A[i][j] \gets potencia$
+        \State $potencia \gets potencia \cdot x_i$
+    \EndFor
+    \State $b[i] \gets y_i$
+\EndFor
+
+\State Resolver o sistema $A \cdot a = b$
+utilizando eliminação de Gauss
+
+\State $valor \gets 0$
+\State $potencia \gets 1$
+
+\For{$i \gets 0$ até $n-1$}
+    \State $valor \gets valor + a_i \cdot potencia$
+    \State $potencia \gets potencia \cdot x$
+\EndFor
+
+\State \Return $valor$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+\caption{Método da Bisseção Aplicado à Interpolação}
+\begin{algorithmic}[1]
+\Require Pontos de interpolação, valor alvo e intervalo $[inicio,fim]$
+\Ensure Ano estimado para atingir o valor alvo
+
+\State $valorAlvo \gets 350$
+\State $inicio \gets 1990$
+\State $fim \gets 2000$
+
+\For{$i \gets 1$ até $100$}
+    \State $meio \gets \dfrac{inicio+fim}{2}$
+    \State $valorInicio \gets Lagrange(pontos,inicio)-valorAlvo$
+    \State $valorMeio \gets Lagrange(pontos,meio)-valorAlvo$
+
+    \If{$valorInicio \cdot valorMeio \leq 0$}
+        \State $fim \gets meio$
+    \Else
+        \State $inicio \gets meio$
+    \EndIf
+\EndFor
+
+\State $anoEstimado \gets \dfrac{inicio+fim}{2}$
+
+\State \Return $anoEstimado$
+\end{algorithmic}
+\end{algorithm}
 \section{Problemas propostos}
 
 \subsection{Sistemas lineares}
