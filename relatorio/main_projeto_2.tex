@@ -8,6 +8,8 @@
 \usepackage{hyperref}
 \usepackage{array}
 \usepackage{float}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
 
 \geometry{margin=2.5cm}
 \hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
@@ -253,6 +255,94 @@ Item & Descrição & Estimativa & Diferença para o observado \\
 \end{tabular}
 \end{table}
 
+A Figura \ref{fig:comparacao_co2} apresenta os dados históricos de concentração de CO$_2$ e as estimativas obtidas por interpolação para os anos solicitados. 
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}
+        \begin{axis}[
+            width=14cm,
+            height=8cm,
+            xlabel={Ano},
+            ylabel={Concentração de CO$_2$ (ppm)},
+            title={Dados históricos e previsões da concentração de CO$_2$},
+            xmin=1958, xmax=2022,
+            ymin=300, ymax=420,
+            grid=major,
+            legend pos=north west,
+            xtick={1960,1970,1980,1990,2000,2005,2008,2010,2020},
+            x tick label style={rotate=45, anchor=east},
+        ]
+
+        % Dados históricos
+        \addplot[
+            blue,
+            thick,
+            mark=*,
+            mark size=2pt
+        ] coordinates {
+            (1960,315)
+            (1970,327)
+            (1980,337)
+            (1990,335)
+            (2000,370)
+            (2010,388)
+            (2020,411)
+        };
+        \addlegendentry{Dados históricos}
+
+        % Previsão para 2005
+        \addplot[
+            only marks,
+            mark=square*,
+            mark size=3pt,
+            red
+        ] coordinates {
+            (2005,379.750)
+        };
+        \addlegendentry{Previsão 2005 (grau 3)}
+
+        % Previsão para 2008 - grau 2
+        \addplot[
+            only marks,
+            mark=triangle*,
+            mark size=3pt,
+            orange
+        ] coordinates {
+            (2008,385.760)
+        };
+        \addlegendentry{Previsão 2008 (grau 2)}
+
+        % Previsão para 2008 - grau 3
+        \addplot[
+            only marks,
+            mark=diamond*,
+            mark size=3pt,
+            purple
+        ] coordinates {
+            (2008,388.352)
+        };
+        \addlegendentry{Previsão 2008 (grau 3)}
+
+        % Valor de referência de 2008
+        \addplot[
+            only marks,
+            mark=star,
+            mark size=4pt,
+            black
+        ] coordinates {
+            (2008,381)
+        };
+        \addlegendentry{Referência de 2008}
+
+        \end{axis}
+    \end{tikzpicture}
+    \caption{Comparação entre os dados históricos e os valores estimados por interpolação.}
+    \label{fig:comparacao_co2}
+\end{figure}
+
+Para 2005, o valor estimado foi de 379,750 ppm, situando-se entre os registros de 2000 (370 ppm) e 2010 (388 ppm), o que indica uma previsão coerente com a tendência observada nos dados históricos. Para 2008, foram obtidas duas estimativas: 385,760 ppm, utilizando um polinômio de grau 2, e 388,352 ppm, utilizando um polinômio de grau 3. Considerando o valor de referência de 381 ppm, observa-se que ambas as previsões apresentaram valores superiores ao esperado. Entretanto, a estimativa de grau 2 apresentou menor diferença em relação à referência, sendo a aproximação mais precisa entre as duas. Portanto, embora os resultados sejam compatíveis com a tendência geral de crescimento observada na série histórica, as estimativas para 2008 não reproduziram com exatidão o valor de referência.
+
 \section{Discussão dos resultados}
 
 \subsection{Métodos diretos}
@@ -273,7 +363,7 @@ No Problema 1, os três métodos forneceram o mesmo valor em todos os graus test
 
 No Problema 2, a função $1/(1+25x^2)$ é conhecida por dificultar a interpolação com nós equidistantes. No ponto $x=2{,}5$, o polinômio de grau 4 deu uma estimativa cerca de quatro vezes maior que o valor exato, com erro absoluto de $2{,}0\times10^{-2}$, enquanto os graus 10 e 15 reduziram o erro para $1{,}1\times10^{-5}$ e $3{,}8\times10^{-6}$. Os testes se restringiram a um ponto interior do intervalo, de modo que não foi avaliado o comportamento próximo das extremidades, onde as oscilações de polinômios de grau alto com nós equidistantes tendem a ser maiores. Do ponto de vista numérico, a matriz de Vandermonde de ordem 16 ainda foi resolvida de forma satisfatória nesse ponto.
 
-No Problema 3, a diferença entre os resultados de graus 2 e 3 mostra a sensibilidade da interpolação aos dados. Para 2008, o polinômio de grau 2 errou em $4{,}76$ ppm e o de grau 3 em $7{,}35$ ppm, ou seja, o aumento do grau piorou a estimativa. Isso se deve em parte à série utilizada: os valores de 1980 e 1990 (337 e 335 ppm) apresentam uma pequena queda, enquanto a concentração é crescente nos demais intervalos, e o ponto de 1980 incluído no grau 3 acrescenta essa irregularidade ao polinômio. Em geral, mais pontos não significam melhor aproximação quando os dados não são suaves. Já a estimativa de 1995,59 para o ano em que a concentração atingiu 350 ppm usa um polinômio de grau 2 construído com a mesma irregularidade, e deve ser lida como uma ordem de grandeza.
+No Problema 3, a diferença entre os resultados de graus 2 e 3 mostra a sensibilidade da interpolação aos dados. Para 2008, o polinômio de grau 2 errou em $4{,}76$ ppm e o de grau 3 em $7{,}35$ ppm, ou seja, o aumento do grau piorou a estimativa. Isso se deve em parte à série utilizada: os valores de 1980 e 1990 (337 e 335 ppm) apresentam uma pequena queda, enquanto a concentração é crescente nos demais intervalos, e o ponto de 1980 incluído no grau 3 acrescenta essa irregularidade ao polinômio. Em geral, mais pontos não significam melhor aproximação quando os dados não são suaves. Em relação ao item (a), a estimativa de 379,75 ppm para o ano de 2005 mostrou-se coerente com os dados históricos, pois está situada entre as concentrações registradas em 2000 (370 ppm) e 2010 (388 ppm), acompanhando a tendência de crescimento observada nesse período. Essa comparação indica que o polinômio de grau 3 produziu uma aproximação compatível com os valores disponíveis para esse intervalo. Já a estimativa de 1995,59 para o ano em que a concentração atingiu 350 ppm usa um polinômio de grau 2 construído com a mesma irregularidade, e deve ser lida como uma ordem de grandeza.
 
 \section{Conclusão}
 
@@ -285,7 +375,7 @@ Não há um método universalmente superior. Para os sistemas deste trabalho, os
 
 O trabalho foi dividido da seguinte forma: \\
 Marco Antônio Fontes Leite: Organização das decisões de projeto, escrita parcial do relatório, avaliação de corretude dos métodos, saída dos dados, implementação parcial do método de Gauss-jacobi e leitura das matrizes usadas. \\
-Maria Eduarda: Implementação dos métodos de interpolação polinomial de Lagrange, Newton e sistema linear com eliminação de Gauss, utilizando a linguagem C++. Desenvolvimento e execução dos problemas 2.2, 2.3 e 2.4. \\
+Maria Eduarda: Implementação dos métodos de interpolação polinomial de Lagrange, Newton e sistema linear com eliminação de Gauss. Desenvolvimento e execução dos problemas 2.2, 2.3 e 2.4. \\
 Matheus: Implementação da Eliminação de Gauss, Fatoração LU e Gauss-Jacobi.
 
 \begin{thebibliography}{9}
