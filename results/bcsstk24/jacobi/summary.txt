@@ -12,5 +12,5 @@ Critério estrito das linhas: não atendido
 Critério estrito das colunas: não atendido
 Aproximação inicial: b_i/a_ii
 As distâncias não garantem erro da solução inferior à tolerância.
-Tempo do método (segundos): 60.8651318
+Tempo do método (segundos): 4.8618850770000002
 Resíduo indisponível: Produto matriz-vetor não representável em double.

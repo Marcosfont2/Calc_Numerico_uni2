@@ -1,0 +1,17 @@
+Matriz: bcsstk24
+Método: seidel
+Ordem: 3562
+Vetor b: data/vetor_b_bcsstk24.txt
+Estado: Limite de iterações atingido
+Tolerância: 9.9999999999999995e-07
+Limite de iterações: 10000
+Iterações tentadas: 10000
+Distância absoluta (última iteração válida): 1.0300789592479487e-07
+Distância relativa (última iteração válida): 5.1321103407153686e-06
+Critério estrito das linhas: não atendido
+Critério estrito das colunas: não atendido
+Aproximação inicial: b_i/a_ii
+As distâncias não garantem erro da solução inferior à tolerância.
+Tempo do método (segundos): 121.29011800799999
+Norma do resíduo (máximo): 21260.499971703979
+Resíduo normalizado: 2.2590251506422463e-08

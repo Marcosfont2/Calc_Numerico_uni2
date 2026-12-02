@@ -4,6 +4,6 @@ Ordem: 3562
 Vetor b: data/vetor_b_bcsstk24.txt
 Estado: solução calculada sem pivoteamento
 Determinante: produto não representável em double
-Tempo do método (segundos): 57.998778399999999
+Tempo do método (segundos): 2.287965711
 Norma do resíduo (máximo): 4.3021897795370023e-06
 Resíduo normalizado: 2.8568862335827179e-18

@@ -18,6 +18,7 @@
 \hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
 \setlength{\parindent}{1.25cm}
 \setlength{\parskip}{0.25em}
+\setlength{\emergencystretch}{3em}
 \renewcommand{\abstractname}{Resumo}
 \renewcommand{\tablename}{Tabela}
 
@@ -36,20 +37,22 @@ Matheus Raphael Trindade Guedes
 \maketitle
 
 \begin{abstract}
-Este relatório apresenta a implementação computacional de métodos para a resolução de sistemas de equações lineares e para a interpolação polinomial. Para os sistemas, foram implementados a Eliminação de Gauss, a Decomposição LU e o método iterativo de Gauss-Jacobi, aplicados às matrizes simétricas \texttt{bcsstk22}, \texttt{bcsstk23} e \texttt{bcsstk24}, com vetores independentes gerados aleatoriamente. Para a interpolação, foram implementados o sistema linear com matriz de Vandermonde, o polinômio de Lagrange e o polinômio de Newton por diferenças divididas, testados com $e^x$, com a função racional $1/(1+25x^2)$ e com dados históricos de concentração de CO$_2$. Foram registrados tempo de execução, resíduo e, quando aplicável, erro absoluto. Os resultados mostram que os métodos diretos resolveram os três sistemas com resíduo normalizado da ordem de $10^{-17}$ a $10^{-19}$, enquanto o método de Gauss-Jacobi divergiu nos três casos, o que é coerente com a ausência de dominância diagonal estrita nas matrizes.
+Este relatório apresenta a implementação computacional de métodos para a resolução de sistemas de equações lineares e para a interpolação polinomial. Para os sistemas, foram implementados a Eliminação de Gauss, a Decomposição LU e os métodos iterativos de Gauss-Jacobi e Gauss-Seidel, aplicados às matrizes simétricas \texttt{bcsstk22}, \texttt{bcsstk23} e \texttt{bcsstk24}, com vetores independentes gerados aleatoriamente. Para a interpolação, foram implementados o sistema linear com matriz de Vandermonde, o polinômio de Lagrange e o polinômio de Newton por diferenças divididas, testados com $e^x$, com a função racional $1/(1+25x^2)$ e com dados históricos de concentração de CO$_2$. Foram registrados tempo de execução, resíduo e, quando aplicável, erro absoluto. Os métodos diretos produziram resíduos normalizados próximos da precisão de máquina. Jacobi apresentou falha numérica nos três casos, enquanto o comportamento de Seidel foi avaliado pelas distâncias entre iterações e pelos resíduos, distinguindo atendimento da parada de precisão da solução.
 \end{abstract}
 
 \section{Introdução}
 
 Resolver um sistema linear consiste em determinar o vetor $x$ tal que $Ax=b$. Para sistemas de pequeno porte, a eliminação gaussiana costuma ser suficiente; em problemas de engenharia, porém, as matrizes podem ter milhares de linhas, de modo que o custo de cada método, a estabilidade numérica e a escolha entre métodos diretos e iterativos passam a importar. A interpolação polinomial, por sua vez, busca um polinômio $p_n$ de grau $n$ que passe por $n+1$ pontos dados, permitindo estimar valores de uma função ou de uma série de medições em pontos intermediários.
 
-O trabalho implementa integralmente os métodos solicitados no enunciado e os aplica aos problemas propostos. A comparação considera tempo de execução, norma do resíduo, resíduo normalizado e número de iterações, no caso do método iterativo, e erro absoluto em relação ao valor exato, no caso da interpolação.
+O trabalho implementa integralmente os métodos solicitados no enunciado e os aplica aos problemas propostos. A comparação considera tempo de execução, norma do resíduo, resíduo normalizado e número de iterações, no caso dos métodos iterativos, e erro absoluto em relação ao valor exato, no caso da interpolação.
 
 \section{Ambiente computacional e implementação}
 
-Os programas foram desenvolvidos em C++17 e organizados em módulos. O arquivo \texttt{sistemas\_lineares.hpp} declara as estruturas e funções de sistemas lineares, implementadas em \texttt{gauss.cpp}, \texttt{lu.cpp}, \texttt{jacobi.cpp}, \texttt{operations.cpp} (produto matriz--vetor, resíduo, normas e critérios de dominância) e \texttt{io.cpp} (leitura e gravação de vetores). O leitor das matrizes está em \texttt{matriz\_market.hpp}, e os três métodos de interpolação estão em \texttt{interpolacao.hpp}.
+O código-fonte do projeto está disponível no GitHub: \url{https://github.com/Marcosfont2/Calc_Numerico_uni2}.
 
-A execução do projeto foi realizada em um processador Intel Core i5-9300H a 2,40\,GHz, Windows 11, \texttt{g++} 17.  O programa principal foi executado cinco vezes, e as tabelas apresentam a mediana do tempo de cada combinação matriz--método. Como o vetor $b$ é gravado em arquivo na primeira execução e reutilizado nas seguintes, todas as execuções resolveram exatamente o mesmo sistema.
+Os programas foram desenvolvidos em C++17 e organizados em módulos. O arquivo \texttt{sistemas\_lineares.hpp} declara as estruturas e funções de sistemas lineares, implementadas em \texttt{gauss.cpp}, \texttt{lu.cpp}, \texttt{jacobi.cpp}, \texttt{seidel.cpp}, \texttt{operations.cpp} (produto matriz--vetor, resíduo, normas e critérios de dominância) e \texttt{io.cpp} (leitura e gravação de vetores). O leitor das matrizes está em \texttt{matriz\_market.hpp}, e os três métodos de interpolação estão em \texttt{interpolacao.hpp}.
+
+As novas medições foram realizadas em Linux, com processador Intel Core i5-13420H, compilador GCC 15.3.1 e CMake em modo Release (\texttt{-O3 -DNDEBUG}), sem \texttt{fast-math}. Os quatro métodos foram executados cinco vezes no mesmo ambiente, com os mesmos vetores $b$ armazenados no repositório, tolerância $10^{-6}$ e limite de 10000 iterações. Os tempos apresentados são medianas, medidos dentro do programa, sem incluir leitura das matrizes nem escrita dos resultados. Os tempos individuais estão em \texttt{results/medicoes.csv}; os arquivos de cada método correspondem à quinta execução. Esses resultados substituem as medições anteriores realizadas em Windows.
 
 As matrizes foram obtidas do repositório \textit{Matrix Market}, no formato Harwell--Boeing (\texttt{.rsa}), que armazena apenas o triângulo inferior da matriz simétrica em colunas comprimidas. O leitor converte essa estrutura para uma matriz densa, preenchendo também as posições simétricas. Os vetores $b$ foram gerados com distribuição uniforme em $[-50,50]$.
 
@@ -75,10 +78,133 @@ d_a=\max_i\left|x_i^{(k+1)}-x_i^{(k)}\right|,\qquad d_r=\frac{d_a}{\max_i\left|x
 \]
 sejam simultaneamente menores que a tolerância $10^{-6}$, com limite de 10000 iterações. Como condições suficientes de convergência, o programa verifica se a matriz possui dominância diagonal estrita por linhas ou por colunas.
 
+\textbf{Gauss-Seidel.} Utiliza imediatamente as componentes calculadas na mesma iteração:
+\[
+x_i^{(k+1)}=\frac{b_i-\sum_{j<i}a_{ij}x_j^{(k+1)}-\sum_{j>i}a_{ij}x_j^{(k)}}{a_{ii}}.
+\]
+A inicialização e as duas condições de parada são as mesmas de Jacobi. Uma cópia da aproximação anterior permite calcular as distâncias. O programa mantém a última aproximação completa e finita se ocorrer falha numérica. A ausência de dominância diagonal estrita não implica divergência; apenas impede concluir convergência por esses critérios suficientes.
+
 \textbf{Resíduo.} Para qualquer solução aproximada $\tilde{x}$, calcula-se $r=b-A\tilde{x}$, sua norma do máximo $\|r\|_\infty$ e o resíduo normalizado
 \[
 \frac{\|r\|_\infty}{\|A\|_\infty\|\tilde{x}\|_\infty+\|b\|_\infty}.
 \]
+
+Os pseudocódigos abaixo representam as implementações dos quatro métodos. As entradas são preservadas e falhas numéricas são registradas explicitamente.
+
+\begin{algorithm}[H]
+\caption{Eliminação de Gauss sem pivoteamento}
+\begin{algorithmic}[1]
+\Require $A$, $b$
+\Ensure Solução $x$ e determinante
+\State Validar dimensões e valores finitos de $A$ e $b$
+\State $U\gets A$; $c\gets b$; $n\gets$ ordem de $A$
+\For{$k=0,\ldots,n-1$}
+\State Recusar pivô nulo ou não finito
+\For{$i=k+1,\ldots,n-1$}
+\State Se $U_{ik}=0$, passar à próxima linha
+\State $m\gets U_{ik}/U_{kk}$; $U_{ik}\gets0$
+\For{$j=k+1,\ldots,n-1$}
+\State $U_{ij}\gets U_{ij}-mU_{kj}$
+\EndFor
+\State $c_i\gets c_i-mc_k$; recusar operação não finita
+\EndFor
+\EndFor
+\For{$i=n-1,\ldots,0$}
+\State $x_i\gets(c_i-\sum_{j>i}U_{ij}x_j)/U_{ii}$; verificar finitude
+\EndFor
+\State \Return $x$ e $\prod_i U_{ii}$ (produto pode não ser representável)
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+\caption{Fatoração LU e resolução do sistema}
+\begin{algorithmic}[1]
+\Require $A$, $b$
+\Ensure $L$, $U$ e solução $x$
+\State Validar o sistema; $U\gets A$; $L\gets I$; $n\gets$ ordem de $A$
+\For{$k=0,\ldots,n-1$}
+\State Recusar pivô nulo ou não finito
+\For{$i=k+1,\ldots,n-1$}
+\State Se $U_{ik}=0$, passar à próxima linha
+\State $L_{ik}\gets U_{ik}/U_{kk}$; $U_{ik}\gets0$
+\For{$j=k+1,\ldots,n-1$}
+\State $U_{ij}\gets U_{ij}-L_{ik}U_{kj}$
+\EndFor
+\EndFor
+\EndFor
+\State Recusar fatores com valores não finitos
+\For{$i=0,\ldots,n-1$}
+\State $y_i\gets(b_i-\sum_{j<i}L_{ij}y_j)/L_{ii}$
+\EndFor
+\For{$i=n-1,\ldots,0$}
+\State $x_i\gets(y_i-\sum_{j>i}U_{ij}x_j)/U_{ii}$
+\EndFor
+\State Nas substituições, recusar diagonal nula ou resultado não finito
+\State \Return $L$, $U$, $x$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+\caption{Gauss-Jacobi}
+\begin{algorithmic}[1]
+\Require $A$, $b$, tolerância $\varepsilon$, limite $M$, inicial opcional
+\Ensure Aproximação, estado, distâncias e histórico
+\State Validar sistema, parâmetros positivos e diagonal não nula; $n\gets$ ordem de $A$
+\State $anterior\gets$ inicial informado ou $(b_i/a_{ii})_i$; exigir finitude
+\State $x\gets anterior$; histórico vazio; verificar dominância por linhas e colunas
+\For{$k=1,\ldots,M$}
+\For{$i=0,\ldots,n-1$}
+\State $atual_i\gets (b_i-\sum_{j\ne i}a_{ij}anterior_j)/a_{ii}$
+\State Se componente não finita, retornar falha com último $x$ completo
+\EndFor
+\State $d_a\gets\max_i|atual_i-anterior_i|$
+\State Se $d_a$ não finito, retornar falha com último $x$ completo
+\State $q\gets\max_i|atual_i|$
+\If{$q=0$}
+\State $d_r\gets0$ se $d_a=0$; senão $d_r\gets+\infty$
+\Else
+\State $d_r\gets d_a/q$
+\EndIf
+\State $x\gets atual$; registrar $(k,d_a,d_r)$ no histórico
+\If{$d_a<\varepsilon$ \textbf{e} $d_r<\varepsilon$}
+\State \Return convergência, $x$ e diagnósticos
+\EndIf
+\State $anterior\gets atual$
+\EndFor
+\State \Return limite atingido, $x$ e diagnósticos
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+\caption{Gauss-Seidel}
+\begin{algorithmic}[1]
+\Require $A$, $b$, tolerância $\varepsilon$, limite $M$, inicial opcional
+\Ensure Aproximação, estado, distâncias e histórico
+\State Validar sistema, parâmetros positivos e diagonal não nula; $n\gets$ ordem de $A$
+\State $anterior\gets$ inicial informado ou $(b_i/a_{ii})_i$; exigir finitude
+\State $x\gets anterior$; histórico vazio; verificar dominância por linhas e colunas
+\For{$k=1,\ldots,M$}
+\For{$i=0,\ldots,n-1$}
+\State $atual_i\gets (b_i-\sum_{j<i}a_{ij}atual_j-\sum_{j>i}a_{ij}anterior_j)/a_{ii}$
+\State Se componente não finita, retornar falha com último $x$ completo
+\EndFor
+\State $d_a\gets\max_i|atual_i-anterior_i|$
+\State Se $d_a$ não finito, retornar falha com último $x$ completo
+\State $q\gets\max_i|atual_i|$
+\If{$q=0$}
+\State $d_r\gets0$ se $d_a=0$; senão $d_r\gets+\infty$
+\Else
+\State $d_r\gets d_a/q$
+\EndIf
+\State $x\gets atual$; registrar $(k,d_a,d_r)$ no histórico
+\If{$d_a<\varepsilon$ \textbf{e} $d_r<\varepsilon$}
+\State \Return convergência, $x$ e diagnósticos
+\EndIf
+\State $anterior\gets atual$
+\EndFor
+\State \Return limite atingido, $x$ e diagnósticos
+\end{algorithmic}
+\end{algorithm}
 
 \subsection{Interpolação polinomial}
 
@@ -229,14 +355,14 @@ utilizando eliminação de Gauss
 
 \subsection{Sistemas lineares}
 
-Os três métodos foram aplicados às matrizes da Tabela~\ref{tab:matrizes}. São matrizes simétricas de rigidez estrutural da coleção Harwell--Boeing; embora esparsas, foram tratadas como matrizes densas, o que torna o custo dos métodos diretos proporcional a $n^3$. Nenhuma delas possui elemento nulo na diagonal. Na matriz \texttt{bcsstk22}, que é pequena o bastante para uma verificação à parte, o menor autovalor é aproximadamente $52{,}8$, ou seja, a matriz é definida positiva, o que garante que a eliminação sem pivoteamento não encontra pivô nulo.
+Os quatro métodos foram aplicados às matrizes da Tabela~\ref{tab:matrizes}. São matrizes simétricas de rigidez estrutural da coleção Harwell--Boeing; embora esparsas, foram tratadas como matrizes densas, o que torna o custo dos métodos diretos proporcional a $n^3$. Nenhuma delas possui elemento nulo na diagonal. Na matriz \texttt{bcsstk22}, que é pequena o bastante para uma verificação à parte, o menor autovalor é aproximadamente $52{,}8$, ou seja, a matriz é definida positiva, o que garante que a eliminação sem pivoteamento não encontra pivô nulo.
 
 \begin{table}[H]
 \centering
 \caption{Características das matrizes utilizadas.}
 \label{tab:matrizes}
 \small
-\begin{tabular}{l p{4.4cm} r r r r r}
+\begin{tabular}{l r r r r}
 \toprule
 Matriz & $n$ & Não nulos (armaz.) & Não nulos (total) & Densidade \\
 \midrule
@@ -271,49 +397,47 @@ No item (a), foram usados os pontos de 1990, 2000, 2010 e 2020 e o polinômio fo
 \section{Resultados}
 
 \subsection{Sistemas lineares}
-
-A Tabela~\ref{tab:sistemas} apresenta os resultados dos três métodos para cada matriz. Os tempos são medianas de cinco execuções, em segundos. ``Iter.'' é o número de iterações tentadas pelo Gauss-Jacobi, e ``Res. norm.'' é o resíduo normalizado. Para o Gauss-Jacobi, o resíduo não pôde ser calculado, pois a última aproximação finita tem componentes da ordem de $10^{300}$, e o produto $A\tilde{x}$ ultrapassa o maior valor representável em \texttt{double}.
-
+A Tabela~\ref{tab:sistemas} reúne as medianas de cinco execuções. Para os métodos iterativos, ``Iter.'' conta as iterações tentadas. ``Parada atendida'' significa apenas que as distâncias absoluta e relativa ficaram abaixo de $10^{-6}$. Resíduos pequenos e proximidade à solução dos métodos diretos são verificações complementares.
 \begin{table}[H]
 \centering
-\caption{Resultados dos métodos para as matrizes \texttt{bcsstk22}, \texttt{bcsstk23} e \texttt{bcsstk24}.}
+\caption{Resultados dos quatro métodos no mesmo ambiente.}
 \label{tab:sistemas}
-\small
-\begin{tabular}{l l l r r r r}
+\scriptsize
+\begin{tabular}{lllrrrr}
 \toprule
-Matriz & Método & Status & Iter. & Tempo (s) & $\|r\|_\infty$ & Res. norm. \\
+Matriz & Método & Estado & Iter. & Tempo (s) & $\|r\|_\infty$ & Res. norm. \\
 \midrule
-\texttt{bcsstk22} & Gauss & Solução obtida & -- & $2{,}00\times10^{-4}$ & $7{,}82\times10^{-12}$ & $1{,}68\times10^{-17}$ \\
- & LU & Solução obtida & -- & $3{,}89\times10^{-4}$ & $1{,}30\times10^{-11}$ & $2{,}80\times10^{-17}$ \\
- & Gauss-Jacobi & Falha numérica & 1764 & $2{,}35\times10^{-2}$ & indisp. & indisp. \\
+\texttt{bcsstk22} & Gauss & Solução obtida & -- & $2,622\times10^{-4}$ & $3,145\times10^{-11}$ & $1,695\times10^{-17}$ \\
+\texttt{bcsstk22} & LU & Solução obtida & -- & $4,066\times10^{-4}$ & $3,145\times10^{-11}$ & $1,695\times10^{-17}$ \\
+\texttt{bcsstk22} & Jacobi & Falha numérica & 1763 & $3,286\times10^{-2}$ & indisp. & indisp. \\
+\texttt{bcsstk22} & Seidel & Parada atendida & 4747 & $8,134\times10^{-2}$ & $8,595\times10^{-2}$ & $4,634\times10^{-8}$ \\
 \midrule
-\texttt{bcsstk23} & Gauss & Solução obtida & -- & 1,194 & $2{,}34\times10^{-5}$ & $5{,}84\times10^{-19}$ \\
- & LU & Solução obtida & -- & 1,721 & $2{,}30\times10^{-5}$ & $5{,}74\times10^{-19}$ \\
- & Gauss-Jacobi & Falha numérica & 515 & 8,653 & indisp. & indisp. \\
+\texttt{bcsstk23} & Gauss & Solução obtida & -- & $9,681\times10^{-1}$ & $6,503\times10^{-6}$ & $4,692\times10^{-19}$ \\
+\texttt{bcsstk23} & LU & Solução obtida & -- & $1,105\times10^{0}$ & $7,085\times10^{-6}$ & $5,112\times10^{-19}$ \\
+\texttt{bcsstk23} & Jacobi & Falha numérica & 515 & $4,892\times10^{0}$ & indisp. & indisp. \\
+\texttt{bcsstk23} & Seidel & Parada atendida & 1896 & $1,777\times10^{1}$ & $5,303\times10^{3}$ & $3,312\times10^{-10}$ \\
 \midrule
-\texttt{bcsstk24} & Gauss & Solução obtida & -- & 2,729 & $5{,}13\times10^{-7}$ & $4{,}27\times10^{-19}$ \\
- & LU & Solução obtida & -- & 3,511 & $1{,}09\times10^{-6}$ & $9{,}09\times10^{-19}$ \\
- & Gauss-Jacobi & Falha numérica & 389 & 8,334 & indisp. & indisp. \\
+\texttt{bcsstk24} & Gauss & Solução obtida & -- & $2,280\times10^{0}$ & $4,302\times10^{-6}$ & $2,857\times10^{-18}$ \\
+\texttt{bcsstk24} & LU & Solução obtida & -- & $2,487\times10^{0}$ & $5,727\times10^{-6}$ & $3,803\times10^{-18}$ \\
+\texttt{bcsstk24} & Jacobi & Falha numérica & 389 & $4,824\times10^{0}$ & indisp. & indisp. \\
+\texttt{bcsstk24} & Seidel & Limite atingido & 10000 & $1,213\times10^{2}$ & $2,126\times10^{4}$ & $2,259\times10^{-8}$ \\
 \bottomrule
 \end{tabular}
 \end{table}
-
-O determinante calculado pela Eliminação de Gauss, como produto dos pivôs, não é representável em \texttt{double} nas três matrizes, por overflow ou underflow, e por isso não é apresentado. As soluções obtidas por Gauss e por LU praticamente coincidem: a maior diferença entre as componentes, em módulo, foi $6{,}9\times10^{-17}$ em \texttt{bcsstk22}, $6{,}8\times10^{-19}$ em \texttt{bcsstk23} e $1{,}0\times10^{-16}$ em \texttt{bcsstk24}, valores da ordem do erro de arredondamento diante de componentes que chegam a $6{,}8\times10^{-2}$, $1{,}3\times10^{-3}$ e $2{,}6\times10^{-2}$, respectivamente.
-
-A Tabela~\ref{tab:jacobi} detalha o comportamento do Gauss-Jacobi. Em todas as matrizes a distância relativa entre iterações ficou acima de $1$ ao final, e a distância absoluta cresceu geometricamente até ultrapassar $10^{295}$, ponto em que uma componente deixou de ser finita e o programa interrompeu a execução, preservando a última aproximação finita. A razão entre distâncias absolutas de iterações consecutivas ao final do histórico foi de $1{,}49$ em \texttt{bcsstk22}, $3{,}93$ em \texttt{bcsstk23} e $6{,}12$ em \texttt{bcsstk24}. Para \texttt{bcsstk22}, o raio espectral da matriz de iteração de Jacobi, calculado à parte, é aproximadamente $1{,}4931$, coincidindo com a razão observada.
+O determinante, calculado pelo produto dos pivôs de Gauss, não é representável em \texttt{double} nas três matrizes. Em Jacobi, as aproximações crescem até ocorrer falha numérica; a última aproximação finita é preservada, mas o produto matriz--vetor necessário ao resíduo não é representável.
 
 \begin{table}[H]
 \centering
-\caption{Método de Gauss-Jacobi (última iteração com valores finitos).}
-\label{tab:jacobi}
+\caption{Diagnóstico final do Gauss-Seidel.}
+\label{tab:seidel}
 \small
-\begin{tabular}{l r r r r c}
+\begin{tabular}{lrrr}
 \toprule
-Matriz & Iter. tentadas & Dist. absoluta & Dist. relativa & Razão final \\
+Matriz & Iterações & Distância absoluta & Distância relativa \\
 \midrule
-\texttt{bcsstk22} & 1764 & $6{,}13\times10^{302}$ & 1,670 & 1,49 \\
-\texttt{bcsstk23} & 515 & $1{,}46\times10^{295}$ & 1,255 & 3,93 \\
-\texttt{bcsstk24} & 389 & $1{,}10\times10^{296}$ & 1,163 & 6,12 \\
+\texttt{bcsstk22} & 4747 & $2,723\times10^{-7}$ & $9,985\times10^{-7}$ \\
+\texttt{bcsstk23} & 1896 & $5,125\times10^{-10}$ & $9,997\times10^{-7}$ \\
+\texttt{bcsstk24} & 10000 & $1,030\times10^{-7}$ & $5,132\times10^{-6}$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -467,16 +591,12 @@ Para 2005, o valor estimado foi de 379,750 ppm, situando-se entre os registros d
 \section{Discussão dos resultados}
 
 \subsection{Métodos diretos}
+Gauss e LU produziram soluções com resíduos normalizados próximos da precisão da aritmética \texttt{double}. O resíduo absoluto depende da escala da matriz, justificando apresentar também o resíduo normalizado. Os tempos da Tabela~\ref{tab:sistemas} foram obtidos nas mesmas condições. Ambos têm custo $O(n^3)$ na representação densa. A vantagem de LU está em reutilizar os fatores para vários vetores $b$; não se deve concluir superioridade geral a partir de um único conjunto de matrizes. A representação densa mantém o código simples, mas desperdiça memória e operações nos muitos elementos nulos.
 
-Gauss e LU resolveram os três sistemas com resíduos normalizados entre $10^{-17}$ e $10^{-19}$, ou seja, da ordem do erro de arredondamento. Isso indica que a ausência de pivoteamento não prejudicou a precisão nesses casos, o que é plausível para matrizes de rigidez simétricas, em geral definidas positivas, cujos pivôs permanecem positivos durante a eliminação. A norma absoluta do resíduo, no entanto, varia bastante de uma matriz para outra, de $10^{-12}$ em \texttt{bcsstk22} a $10^{-5}$ em \texttt{bcsstk23}, o que reflete a escala dos elementos da matriz; por esse motivo o resíduo normalizado é a medida mais adequada para comparar as três matrizes.
+\subsection{Métodos iterativos}
+Nenhuma matriz atende aos critérios estritos de dominância diagonal por linhas ou colunas. Isso não prova divergência: esses critérios são suficientes, não necessários. Jacobi apresentou crescimento das aproximações e falha numérica nas três matrizes; esse comportamento efetivamente evidencia sua divergência nestes experimentos.
 
-Quanto ao tempo, os dois métodos têm custo proporcional a $n^3$ e levaram de poucos décimos de milissegundo, em $n=138$, a alguns segundos, em $n\approx 3000$. As medianas de LU ficaram acima das de Gauss nas três matrizes, mas as execuções individuais se sobrepõem: em \texttt{bcsstk23}, por exemplo, Gauss variou entre 1,16 e 1,59 s e LU entre 1,42 e 1,80 s. Assim, a diferença observada não deve ser tomada como evidência clara de que um dos métodos seja mais rápido para um único vetor $b$. A vantagem do LU aparece quando é preciso resolver vários sistemas com a mesma matriz, pois a fatoração, que concentra o custo cúbico, é feita uma só vez. Também vale registrar que o uso de matrizes densas é uma escolha de simplicidade: \texttt{bcsstk24}, com $n=3562$, ocupa cerca de 100 MB em \texttt{double} e apenas 1,3\% de seus elementos são não nulos, de modo que um formato esparso reduziria muito memória e tempo.
-
-\subsection{Método de Gauss-Jacobi}
-
-O Gauss-Jacobi não convergiu para nenhuma das três matrizes. Nenhuma delas é estritamente diagonalmente dominante por linhas ou por colunas, de modo que os critérios suficientes de convergência não se aplicam, e os resultados confirmam que o método de fato diverge: o erro cresce geometricamente com razão próxima do raio espectral da matriz de iteração, que em \texttt{bcsstk22} vale cerca de $1{,}49$ e portanto é maior que $1$. Nas outras duas matrizes, a razão observada ao final do histórico, $3{,}93$ e $6{,}12$, sugere raios espectrais ainda maiores. Embora a razão entre distâncias consecutivas seja apenas uma estimativa, ela basta para concluir que as iterações não se aproximam de uma solução.
-
-Um ponto prático importante é que, mesmo divergindo, o método consumiu mais tempo que os métodos diretos nas duas matrizes maiores, cerca de 8 s, já que cada iteração custa $O(n^2)$ em representação densa e a falha só ocorre quando um valor deixa de ser representável. Essa execução mostra que o critério de parada por distâncias, por si só, não detecta a divergência; o monitoramento da distância relativa, que permanece acima de $1$, ou a verificação prévia dos critérios de dominância permitiria interromper o método bem mais cedo. Além disso, como a distância entre iterações não garante que o erro da solução seja menor que a tolerância, é importante complementar o critério com o resíduo, o que não foi possível aqui porque as aproximações finais estouram a representação de \texttt{double}.
+Seidel aproveita os valores novos ainda na mesma iteração. Em \texttt{bcsstk22} e \texttt{bcsstk23}, atendeu às duas condições de parada após 4747 e 1896 iterações, respectivamente. Em \texttt{bcsstk24}, atingiu o limite de 10000 iterações, com distância relativa ainda superior à tolerância. Os estados observados estão na Tabela~\ref{tab:sistemas}, e as distâncias finais na Tabela~\ref{tab:seidel}. Quando o limite de 10000 iterações é atingido, isso indica que a tolerância não foi satisfeita dentro do orçamento, sem provar divergência. Mesmo quando a parada é atendida, a distância entre aproximações não limita diretamente o erro em relação à solução exata. Em particular, o resíduo absoluto elevado de \texttt{bcsstk23} exige cuidado na interpretação, apesar da pequena distância relativa. Os métodos diretos produziram resíduos menores. Assim, o relatório registra aproximações e diagnósticos, sem confundir parada por distâncias com precisão garantida.
 
 \subsection{Interpolação}
 
@@ -487,17 +607,16 @@ No Problema 2, a função $1/(1+25x^2)$ é conhecida por dificultar a interpola�
 No Problema 3, a diferença entre os resultados de graus 2 e 3 mostra a sensibilidade da interpolação aos dados. Para 2008, o polinômio de grau 2 errou em $4{,}76$ ppm e o de grau 3 em $7{,}35$ ppm, ou seja, o aumento do grau piorou a estimativa. Isso se deve em parte à série utilizada: os valores de 1980 e 1990 (337 e 335 ppm) apresentam uma pequena queda, enquanto a concentração é crescente nos demais intervalos, e o ponto de 1980 incluído no grau 3 acrescenta essa irregularidade ao polinômio. Em geral, mais pontos não significam melhor aproximação quando os dados não são suaves. Em relação ao item (a), a estimativa de 379,75 ppm para o ano de 2005 mostrou-se coerente com os dados históricos, pois está situada entre as concentrações registradas em 2000 (370 ppm) e 2010 (388 ppm), acompanhando a tendência de crescimento observada nesse período. Essa comparação indica que o polinômio de grau 3 produziu uma aproximação compatível com os valores disponíveis para esse intervalo. Já a estimativa de 1995,59 para o ano em que a concentração atingiu 350 ppm usa um polinômio de grau 2 construído com a mesma irregularidade, e deve ser lida como uma ordem de grandeza.
 
 \section{Conclusão}
+Foram implementados Gauss, LU, Gauss-Jacobi e Gauss-Seidel, além dos três métodos de interpolação. Gauss e LU resolveram os sistemas com resíduos normalizados próximos da precisão de máquina. Jacobi apresentou falha numérica nas três matrizes. Seidel teve comportamento distinto, registrado nas tabelas, mostrando a importância de aproveitar os valores da iteração atual e de analisar as distâncias em conjunto com os resíduos. O atendimento dos critérios de parada não garante, isoladamente, erro da solução inferior à tolerância.
 
-Foram implementados a Eliminação de Gauss, a Decomposição LU e o método de Gauss-Jacobi, além da interpolação por sistema linear, Lagrange e Newton. Os métodos diretos resolveram as três matrizes de rigidez com resíduos normalizados da ordem do erro de arredondamento, e Gauss e LU forneceram soluções praticamente idênticas, com tempos de mesma ordem de grandeza. O Gauss-Jacobi divergiu nos três casos, o que está de acordo com a falta de dominância diagonal estrita e, na matriz menor, com um raio espectral maior que $1$. Na interpolação, os três métodos coincidiram nos valores calculados, e os erros dependeram da suavidade da função e dos dados, como mostrou a comparação entre $e^x$, a função racional e a série de CO$_2$.
-
-Não há um método universalmente superior. Para os sistemas deste trabalho, os métodos diretos foram os únicos que produziram solução, ao custo de tempo e memória elevados por causa da representação densa; o método iterativo só se justifica quando há garantia de convergência, e a verificação prévia dos critérios mostrou-se uma etapa útil. Na interpolação, a escolha do grau e dos nós deve levar em conta as características dos dados, pois um grau maior nem sempre resulta em melhor estimativa.
+Os experimentos ilustram os custos dos métodos na representação densa. Na interpolação, os métodos coincidiram nos valores calculados e os erros dependeram da função, dos nós e do grau escolhido. A escolha de um método deve considerar o comportamento do problema e as verificações numéricas disponíveis.
 
 \section*{Participação dos integrantes}
 
 O trabalho foi dividido da seguinte forma: \\
 Marco Antônio Fontes Leite: Organização das decisões de projeto, escrita parcial do relatório, avaliação de corretude dos métodos, saída dos dados, implementação parcial do método de Gauss-jacobi e leitura das matrizes usadas. \\
 Maria Eduarda: Implementação dos métodos de interpolação polinomial de Lagrange, Newton e sistema linear com eliminação de Gauss. Desenvolvimento e execução dos problemas 2.2, 2.3 e 2.4. \\
-Matheus: Implementação da Eliminação de Gauss, Fatoração LU e Gauss-Jacobi.
+Matheus Raphael Trindade Guedes: Implementação da Eliminação de Gauss, Fatoração LU, Gauss-Jacobi e Gauss-Seidel, e elaboração dos pseudocódigos dos métodos de sistemas lineares.
 
 \begin{thebibliography}{9}
 

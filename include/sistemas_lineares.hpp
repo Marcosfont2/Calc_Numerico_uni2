@@ -19,6 +19,8 @@ struct LUFactors {
     Matrix upper;
 };
 
+enum class SeidelStatus { Converged, IterationLimit, NumericalFailure };
+
 enum class JacobiStatus { Converged, IterationLimit, NumericalFailure };
 
 struct IterationInfo {
@@ -30,6 +32,17 @@ struct IterationInfo {
 struct JacobiResult {
     Vector x;
     JacobiStatus status;
+    int iterations;
+    double absoluteDistance;
+    double relativeDistance;
+    bool rowCriterion;
+    bool columnCriterion;
+    std::vector<IterationInfo> history;
+};
+
+struct SeidelResult {
+    Vector x;
+    SeidelStatus status;
     int iterations;
     double absoluteDistance;
     double relativeDistance;
@@ -108,6 +121,15 @@ Vector solveLU(const LUFactors& factors, const Vector& b);
 // Diagonal nula ou entradas inválidas causam exceção; falha durante a iteração
 // devolve NumericalFailure e mantém a última aproximação finita.
 JacobiResult gaussJacobi(const Matrix& a, const Vector& b,
+                        double tolerance = 1e-6, int maxIterations = 10000,
+                        const Vector& initial = {});
+
+// Entrada: sistema A*x=b, tolerância, limite e aproximação inicial opcional.
+// initial vazio escolhe b_i/a_ii. Saída: aproximação, estado e histórico.
+// Usa componentes novas na mesma iteração; exige ambas as distâncias menores
+// que a tolerância. Preserva A e b e a última aproximação completa finita.
+// Dados inválidos ou diagonal nula causam exceção.
+SeidelResult gaussSeidel(const Matrix& a, const Vector& b,
                         double tolerance = 1e-6, int maxIterations = 10000,
                         const Vector& initial = {});
 

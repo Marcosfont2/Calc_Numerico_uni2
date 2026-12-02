@@ -1,0 +1,17 @@
+Matriz: bcsstk22
+Método: seidel
+Ordem: 138
+Vetor b: data/vetor_b_bcsstk22.txt
+Estado: Ambos os critérios de parada atendidos
+Tolerância: 9.9999999999999995e-07
+Limite de iterações: 10000
+Iterações tentadas: 4747
+Distância absoluta (última iteração válida): 2.7225058724100748e-07
+Distância relativa (última iteração válida): 9.9848245381296849e-07
+Critério estrito das linhas: não atendido
+Critério estrito das colunas: não atendido
+Aproximação inicial: b_i/a_ii
+As distâncias não garantem erro da solução inferior à tolerância.
+Tempo do método (segundos): 0.082731149000000004
+Norma do resíduo (máximo): 0.08594835537185741
+Resíduo normalizado: 4.6342379710550705e-08
